@@ -1,0 +1,855 @@
+/* =============================================================
+   style.css — AstroStrike Space Shooter
+   PF 302 – Event Driven Programming | Mater Dei College
+   ============================================================= */
+
+/* ========================
+   CSS CUSTOM PROPERTIES
+   ======================== */
+:root {
+  /* Colors */
+  --bg:           #030810;
+  --bg-card:      #080f1e;
+  --bg-card-2:    #0c1528;
+  --cyan:         #00e5ff;
+  --cyan-dim:     rgba(0, 229, 255, 0.12);
+  --cyan-glow:    rgba(0, 229, 255, 0.35);
+  --red:          #ff3b5c;
+  --purple:       #7c3aed;
+  --orange:       #ff8c00;
+  --text:         #d0dff0;
+  --text-muted:   #4a637a;
+  --border:       rgba(0, 229, 255, 0.1);
+  --border-hover: rgba(0, 229, 255, 0.4);
+
+  /* Layout */
+  --sidebar-w:    280px;
+  --header-h:     58px;
+
+  /* Typography */
+  --font-ui:      'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono:    'Courier New', 'Lucida Console', monospace;
+
+  /* Transitions */
+  --ease:         0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ========================
+   RESET & BASE
+   ======================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  overflow-x: hidden;
+  line-height: 1.65;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--cyan); border-radius: 4px; }
+
+/* ========================
+   SIDEBAR
+   Satisfies: Dynamic Sidebar Navigation
+   ======================== */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: calc(-1 * var(--sidebar-w));
+  width: var(--sidebar-w);
+  height: 100vh;
+  background: rgba(6, 12, 26, 0.97);
+  border-right: 1px solid var(--border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  gap: 1.75rem;
+  transition: left var(--ease);
+}
+
+/* Sidebar open state — toggled by events.js */
+.sidebar.open {
+  left: 0;
+}
+
+.sidebar-close-btn {
+  align-self: flex-end;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--ease);
+}
+.sidebar-close-btn:hover {
+  background: var(--cyan-dim);
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.sidebar-brand {
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--cyan);
+  padding: 0 0.25rem;
+}
+
+/* Nav links */
+.sidebar-links {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar-link {
+  display: block;
+  padding: 0.65rem 1rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  transition: var(--ease);
+}
+.sidebar-link:hover {
+  color: var(--cyan);
+  background: var(--cyan-dim);
+  border-color: var(--border-hover);
+  padding-left: 1.4rem;
+}
+
+/* Controls reference inside sidebar */
+.sidebar-controls-box {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+  background: rgba(0,0,0,0.25);
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.sidebar-controls-title {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 0.25rem;
+}
+
+.sidebar-control-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.key-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  background: var(--cyan-dim);
+  border: 1px solid var(--border-hover);
+  color: var(--cyan);
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Sidebar overlay */
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  z-index: 999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ease);
+  backdrop-filter: blur(3px);
+}
+.sidebar-overlay.visible {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* ========================
+   HEADER
+   ======================== */
+.site-header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  background: rgba(3, 8, 16, 0.88);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+  z-index: 900;
+}
+
+/* Hamburger menu button */
+.menu-btn {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 0 8px;
+  cursor: pointer;
+  transition: var(--ease);
+}
+.menu-btn:hover {
+  border-color: var(--cyan);
+  background: var(--cyan-dim);
+}
+.menu-line {
+  display: block;
+  width: 100%;
+  height: 1.5px;
+  background: var(--text-muted);
+  border-radius: 2px;
+  transition: background var(--ease);
+}
+.menu-btn:hover .menu-line {
+  background: var(--cyan);
+}
+
+.header-title {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--cyan);
+  text-transform: uppercase;
+}
+
+.header-cta {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 0.42rem 1.1rem;
+  border: 1px solid var(--cyan);
+  border-radius: 6px;
+  color: var(--cyan);
+  background: transparent;
+  transition: var(--ease);
+}
+.header-cta:hover {
+  background: var(--cyan);
+  color: var(--bg);
+}
+
+/* ========================
+   BUTTONS (shared)
+   ======================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 2rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  font-family: var(--font-ui);
+  transition: transform var(--ease), box-shadow var(--ease), background var(--ease);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary {
+  background: var(--cyan);
+  color: var(--bg);
+}
+.btn-primary:hover {
+  background: #00cfea;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px var(--cyan-glow);
+}
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover {
+  border-color: var(--text-muted);
+  color: var(--cyan);
+  background: var(--cyan-dim);
+  transform: translateY(-2px);
+}
+
+.btn-full {
+  width: 100%;
+}
+
+/* ========================
+   HERO SECTION
+   Satisfies: Parallax Effect + Page Load Event
+   ======================== */
+.hero-section {
+  position: relative;
+  height: 100vh;
+  min-height: 560px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  text-align: center;
+}
+
+/* Parallax star layers — background-image set by JS, translateY on scroll */
+.parallax-layer {
+  position: absolute;
+  inset: -20%;        /* oversized so stars stay visible on translateY */
+  background-repeat: repeat;
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* Hero text block */
+.hero-content {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0 1.5rem;
+  padding-top: var(--header-h);
+}
+
+.hero-tagline {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  padding: 0.3rem 0.85rem;
+  border-radius: 4px;
+}
+
+.hero-title {
+  font-family: var(--font-mono);
+  font-size: clamp(3.2rem, 11vw, 8rem);
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  color: var(--cyan);
+  line-height: 1;
+  text-shadow:
+    0 0 30px rgba(0, 229, 255, 0.45),
+    0 0 80px rgba(0, 229, 255, 0.15);
+  animation: glowPulse 3.5s ease-in-out infinite;
+}
+
+@keyframes glowPulse {
+  0%, 100% { text-shadow: 0 0 30px rgba(0,229,255,0.45), 0 0 60px rgba(0,229,255,0.12); }
+  50%       { text-shadow: 0 0 60px rgba(0,229,255,0.75), 0 0 120px rgba(0,229,255,0.28); }
+}
+
+.hero-subtitle {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  max-width: 420px;
+  line-height: 1.7;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+/* Animated scroll hint arrow */
+.scroll-hint {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: scrollBounce 1.8s ease-in-out infinite;
+}
+.scroll-hint-arrow {
+  width: 20px;
+  height: 20px;
+  border-right: 2px solid var(--text-muted);
+  border-bottom: 2px solid var(--text-muted);
+  transform: rotate(45deg);
+}
+@keyframes scrollBounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); opacity: 0.4; }
+  50%       { transform: translateX(-50%) translateY(8px); opacity: 1; }
+}
+
+/* ========================
+   PAGE SECTIONS (shared)
+   ======================== */
+.page-section {
+  padding: 6rem 1.5rem;
+}
+
+.section-inner {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.section-heading {
+  font-family: var(--font-mono);
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text);
+  margin-bottom: 2.5rem;
+  position: relative;
+  display: inline-block;
+}
+.section-heading::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 0;
+  width: 36px;
+  height: 2px;
+  background: var(--cyan);
+  border-radius: 2px;
+}
+
+/* Scroll reveal animation */
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+.scroll-reveal.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ========================
+   VIDEO SECTION
+   Satisfies: Video Events (play, pause, ended)
+   ======================== */
+.video-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 2rem;
+}
+
+.video-wrapper {
+  background: #000;
+  position: relative;
+}
+.video-wrapper video {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  object-fit: contain;
+}
+
+/* Status bar below video — text set by events.js */
+.video-status-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 1rem;
+  border-top: 1px solid var(--border);
+  background: rgba(0,0,0,0.3);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  transition: color var(--ease);
+}
+
+.video-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  flex-shrink: 0;
+  transition: background var(--ease);
+}
+.video-status-dot.playing { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+.video-status-dot.paused  { background: var(--text-muted); }
+.video-status-dot.ended   { background: var(--purple); }
+
+/* Controls reference grid */
+.controls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 1rem;
+}
+
+/* Control cards — Hover Event handled by JS in events.js */
+.control-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: default;
+  transition: border-color var(--ease), transform var(--ease), background var(--ease);
+}
+.control-card:hover {
+  border-color: var(--cyan);
+  background: var(--cyan-dim);
+  transform: translateY(-3px);
+}
+
+.cc-key {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  background: var(--cyan-dim);
+  border: 1px solid var(--border-hover);
+  color: var(--cyan);
+  padding: 0.28rem 0.7rem;
+  border-radius: 5px;
+  letter-spacing: 0.06em;
+}
+.cc-label {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* ========================
+   REGISTRATION FORM
+   Satisfies: Form Submission Event
+   ======================== */
+.form-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem 2rem 2.25rem;
+  max-width: 480px;
+}
+
+.form-field {
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.form-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.form-optional {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+}
+
+.form-input {
+  background: rgba(0,0,0,0.35);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.72rem 1rem;
+  color: var(--text);
+  font-size: 0.92rem;
+  font-family: var(--font-ui);
+  outline: none;
+  transition: border-color var(--ease), box-shadow var(--ease);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.form-input:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(0,229,255,0.1);
+}
+.form-input::placeholder {
+  color: var(--text-muted);
+}
+.form-select {
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234a637a' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  padding-right: 2.5rem;
+}
+.form-select option { background: #0c1528; }
+
+.form-file {
+  padding: 0.55rem 0.75rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+  color: var(--text-muted);
+}
+.form-file::-webkit-file-upload-button {
+  background: var(--cyan-dim);
+  border: 1px solid var(--border-hover);
+  border-radius: 5px;
+  color: var(--cyan);
+  font-size: 0.78rem;
+  padding: 0.3rem 0.8rem;
+  margin-right: 0.75rem;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  transition: background var(--ease);
+}
+.form-file::-webkit-file-upload-button:hover {
+  background: rgba(0,229,255,0.2);
+}
+
+.form-error {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--red);
+  min-height: 1em;
+  display: block;
+}
+
+.form-hint {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+/* ========================
+   GAME SECTION
+   ======================== */
+.game-section {
+  padding: 3rem 1rem 4rem;
+}
+
+/* HUD strip above canvas */
+.game-hud {
+  max-width: 800px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 1.25rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: 10px 10px 0 0;
+  font-family: var(--font-mono);
+}
+
+.hud-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 48px;
+}
+
+.hud-label {
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.hud-value {
+  font-size: 1rem;
+  color: var(--text);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.hud-score { color: var(--cyan); font-size: 1.15rem; }
+.hud-lives { color: var(--red); }
+
+/* Canvas wrapper — position:relative to anchor overlays */
+.canvas-wrapper {
+  position: relative;
+  max-width: 800px;
+  margin: 0 auto;
+  background: #000;
+  border: 1px solid var(--border);
+  border-top: none;
+  border-radius: 0 0 10px 10px;
+  overflow: hidden;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+}
+
+/* ========================
+   GAME OVERLAYS
+   ======================== */
+.game-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  background: rgba(3, 8, 16, 0.91);
+  backdrop-filter: blur(6px);
+  z-index: 20;
+  padding: 2rem;
+  text-align: center;
+}
+.game-overlay.hidden {
+  display: none;
+}
+
+.overlay-wave-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  padding: 0.25rem 0.8rem;
+  border-radius: 4px;
+}
+
+.overlay-title {
+  font-family: var(--font-mono);
+  font-size: clamp(1.8rem, 5vw, 3rem);
+  font-weight: 900;
+  letter-spacing: 0.15em;
+  color: var(--cyan);
+  text-shadow: 0 0 30px var(--cyan-glow);
+  line-height: 1.1;
+}
+
+.overlay-sub {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  max-width: 300px;
+}
+
+/* Stats on game over */
+.overlay-stats {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 0.5rem 0;
+}
+.overlay-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+.overlay-stat span {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+.overlay-stat strong {
+  font-size: 1.3rem;
+  color: var(--cyan);
+  font-family: var(--font-mono);
+}
+
+/* ========================
+   FOOTER
+   ======================== */
+.site-footer {
+  text-align: center;
+  padding: 2rem;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  line-height: 1.9;
+  letter-spacing: 0.04em;
+}
+
+/* ========================
+   RESPONSIVE
+   Satisfies: Responsive Design / Window Resize Event
+   ======================== */
+@media (max-width: 768px) {
+  .site-header { padding: 0 1rem; }
+  .header-title { font-size: 0.9rem; letter-spacing: 0.15em; }
+
+  .hero-title { letter-spacing: 0.1em; }
+  .hero-actions { flex-direction: column; align-items: center; }
+
+  .page-section { padding: 4rem 1rem; }
+  .form-card { padding: 1.5rem; }
+
+  .game-hud {
+    font-size: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    gap: 0.25rem;
+  }
+  .hud-value { font-size: 0.9rem; }
+  .hud-score { font-size: 1rem; }
+
+  .controls-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 480px) {
+  .game-hud { justify-content: center; gap: 0.5rem 1.5rem; }
+  .controls-grid { grid-template-columns: 1fr 1fr; }
+  .overlay-stats { gap: 1.25rem; }
+  .hero-actions .btn { width: 100%; max-width: 260px; }
+}

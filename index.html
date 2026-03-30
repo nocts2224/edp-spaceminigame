@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AstroStrike - Space Shooter</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ============================================================
+       SIDEBAR NAVIGATION
+       Opens/closes via button click, ESC key, or overlay click.
+       Satisfies: Dynamic Sidebar Navigation (10pts)
+  ============================================================ -->
+  <nav id="sidebar" class="sidebar" role="navigation" aria-label="Main navigation">
+    <button id="sidebar-close" class="sidebar-close-btn" aria-label="Close sidebar">&#x2715;</button>
+    <div class="sidebar-brand">ASTROSTRIKE</div>
+
+    <ul class="sidebar-links">
+      <li><a href="#hero" class="sidebar-link">Home</a></li>
+      <li><a href="#how-to-play" class="sidebar-link">How to Play</a></li>
+      <li><a href="#register" class="sidebar-link">Register Pilot</a></li>
+      <li><a href="#game-section" class="sidebar-link">Play Game</a></li>
+    </ul>
+
+    <div class="sidebar-controls-box">
+      <p class="sidebar-controls-title">Controls</p>
+      <div class="sidebar-control-row"><span class="key-badge">Arrow Keys</span><span>Move Ship</span></div>
+      <div class="sidebar-control-row"><span class="key-badge">Space</span><span>Shoot</span></div>
+      <div class="sidebar-control-row"><span class="key-badge">ESC</span><span>Pause / Close Menu</span></div>
+      <div class="sidebar-control-row"><span class="key-badge">P</span><span>Pause Toggle</span></div>
+    </div>
+  </nav>
+
+  <!-- Dark overlay behind sidebar -->
+  <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+
+  <!-- ============================================================
+       FIXED HEADER
+  ============================================================ -->
+  <header class="site-header">
+    <!-- Button Click Event: opens sidebar -->
+    <button id="sidebar-toggle" class="menu-btn" aria-label="Open navigation menu">
+      <span class="menu-line"></span>
+      <span class="menu-line"></span>
+      <span class="menu-line"></span>
+    </button>
+
+    <span class="header-title">ASTROSTRIKE</span>
+
+    <a href="#register" class="header-cta">Launch</a>
+  </header>
+
+
+  <!-- ============================================================
+       HERO SECTION
+       Three parallax star layers shifted on scroll.
+       Satisfies: Image Parallax Effect (10pts)
+  ============================================================ -->
+  <section id="hero" class="hero-section">
+    <!-- These layers are populated with SVG stars by events.js -->
+    <div class="parallax-layer" id="layer-far"  data-speed="0.15"></div>
+    <div class="parallax-layer" id="layer-mid"  data-speed="0.40"></div>
+    <div class="parallax-layer" id="layer-near" data-speed="0.70"></div>
+
+    <div class="hero-content">
+      <p class="hero-tagline">PF 302 - Event Driven Programming</p>
+      <h1 class="hero-title">ASTROSTRIKE</h1>
+      <p class="hero-subtitle">A pixel-art space shooter built with vanilla JavaScript events.</p>
+      <div class="hero-actions">
+        <!-- Button Click Event: smooth-scrolls to registration -->
+        <a href="#register" class="btn btn-primary">Launch Game</a>
+        <a href="#how-to-play" class="btn btn-ghost">How to Play</a>
+      </div>
+    </div>
+
+    <!-- Scroll hint arrow -->
+    <div class="scroll-hint" aria-hidden="true">
+      <span class="scroll-hint-arrow"></span>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       HOW TO PLAY SECTION
+       Contains a video player — satisfies: Video Events (5pts)
+       Scroll into view satisfies: Scroll Event (partial, 5pts)
+  ============================================================ -->
+  <section id="how-to-play" class="page-section scroll-reveal">
+    <div class="section-inner">
+      <h2 class="section-heading">How to Play</h2>
+
+      <!-- Video Events: play, pause, ended, waiting, loadedmetadata -->
+      <div class="video-card">
+        <div class="video-wrapper">
+          <!--
+            REPLACE the src below with your actual game video.
+            A sample MP4 is used here as a placeholder.
+          -->
+          <video id="game-video" controls preload="metadata"
+                 poster=""
+                 aria-label="AstroStrike gameplay tutorial">
+            <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4" />
+            Your browser does not support HTML5 video.
+          </video>
+        </div>
+        <!-- Video status bar — updated by video events in events.js -->
+        <div class="video-status-bar">
+          <span class="video-status-dot" id="video-dot"></span>
+          <span id="video-status-text">Ready — press play to watch the tutorial.</span>
+        </div>
+      </div>
+
+      <!-- Controls reference cards -->
+      <div class="controls-grid">
+        <!-- Hover Event: JS mouseenter/mouseleave handled in events.js -->
+        <div class="control-card" data-key="Arrow Keys">
+          <span class="cc-key">Arrows / WASD</span>
+          <span class="cc-label">Move Ship</span>
+        </div>
+        <div class="control-card" data-key="Space">
+          <span class="cc-key">Space</span>
+          <span class="cc-label">Fire Laser</span>
+        </div>
+        <div class="control-card" data-key="ESC">
+          <span class="cc-key">ESC</span>
+          <span class="cc-label">Pause / Close Menu</span>
+        </div>
+        <div class="control-card" data-key="P">
+          <span class="cc-key">P</span>
+          <span class="cc-label">Pause Toggle</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       PILOT REGISTRATION FORM
+       Satisfies: Form Submission Event + validation (5pts)
+  ============================================================ -->
+  <section id="register" class="page-section scroll-reveal">
+    <div class="section-inner">
+      <h2 class="section-heading">Register Pilot</h2>
+
+      <div class="form-card">
+        <form id="pilot-form" novalidate autocomplete="off">
+
+          <!-- Pilot callsign input -->
+          <div class="form-field">
+            <label class="form-label" for="pilot-name">Callsign</label>
+            <input
+              class="form-input"
+              type="text"
+              id="pilot-name"
+              name="pilot-name"
+              placeholder="Enter your pilot name"
+              maxlength="20"
+            />
+            <span class="form-error" id="name-error" role="alert"></span>
+          </div>
+
+          <!-- Difficulty selector -->
+          <div class="form-field">
+            <label class="form-label" for="difficulty">Difficulty</label>
+            <select class="form-input form-select" id="difficulty" name="difficulty">
+              <option value="easy">Easy</option>
+              <option value="normal" selected>Normal</option>
+              <option value="hard">Hard</option>
+            </select>
+          </div>
+
+          <!-- Custom sprite upload (optional) -->
+          <div class="form-field">
+            <label class="form-label" for="sprite-upload">Ship Sprite <span class="form-optional">(optional PNG)</span></label>
+            <input
+              class="form-input form-file"
+              type="file"
+              id="sprite-upload"
+              name="sprite-upload"
+              accept="image/png,image/gif,image/webp"
+            />
+            <span class="form-hint">Upload a pixel-art PNG for your ship. Recommended: 32x32 or 64x64 px.</span>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">Confirm &amp; Proceed to Game</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       GAME SECTION
+       The main canvas where the minigame runs.
+  ============================================================ -->
+  <section id="game-section" class="game-section">
+
+    <!-- HUD bar — updated by game.js -->
+    <div class="game-hud" id="game-hud">
+      <div class="hud-group">
+        <span class="hud-label">PILOT</span>
+        <strong id="hud-name" class="hud-value">--</strong>
+      </div>
+      <div class="hud-group hud-score-group">
+        <span class="hud-label">SCORE</span>
+        <strong id="hud-score" class="hud-value hud-score">0</strong>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">WAVE</span>
+        <strong id="hud-wave" class="hud-value">1</strong>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">LIVES</span>
+        <strong id="hud-lives" class="hud-value hud-lives">3</strong>
+      </div>
+      <div class="hud-group">
+        <span class="hud-label">MODE</span>
+        <strong id="hud-difficulty" class="hud-value">--</strong>
+      </div>
+    </div>
+
+    <!-- Canvas wrapper — also holds overlay screens -->
+    <div class="canvas-wrapper" id="canvas-wrapper">
+
+      <!-- The game renders here -->
+      <canvas id="game-canvas" aria-label="AstroStrike game canvas"></canvas>
+
+      <!-- START overlay -->
+      <div class="game-overlay" id="overlay-start">
+        <p class="overlay-wave-label">READY</p>
+        <h2 class="overlay-title">ASTROSTRIKE</h2>
+        <p class="overlay-sub" id="overlay-pilot-info">Register a pilot to begin.</p>
+        <!-- Button Click Event: starts the game -->
+        <button class="btn btn-primary" id="btn-start">Start Game</button>
+      </div>
+
+      <!-- PAUSED overlay -->
+      <div class="game-overlay hidden" id="overlay-paused">
+        <p class="overlay-wave-label">PAUSED</p>
+        <h2 class="overlay-title">GAME PAUSED</h2>
+        <!-- Button Click Events -->
+        <button class="btn btn-primary" id="btn-resume">Resume</button>
+        <button class="btn btn-ghost"   id="btn-quit">Quit to Menu</button>
+      </div>
+
+      <!-- GAME OVER overlay -->
+      <div class="game-overlay hidden" id="overlay-gameover">
+        <p class="overlay-wave-label">MISSION FAILED</p>
+        <h2 class="overlay-title">GAME OVER</h2>
+        <div class="overlay-stats">
+          <div class="overlay-stat"><span>Pilot</span><strong id="final-name">--</strong></div>
+          <div class="overlay-stat"><span>Score</span><strong id="final-score">0</strong></div>
+          <div class="overlay-stat"><span>Wave Reached</span><strong id="final-wave">1</strong></div>
+        </div>
+        <!-- Button Click Events -->
+        <button class="btn btn-primary" id="btn-restart">Play Again</button>
+        <button class="btn btn-ghost"   id="btn-back">Back to Menu</button>
+      </div>
+
+    </div><!-- end canvas-wrapper -->
+  </section>
+
+
+  <!-- ============================================================
+       FOOTER
+  ============================================================ -->
+  <footer class="site-footer">
+    <p>AstroStrike &mdash; PF 302 Event Driven Programming</p>
+    <p>Mater Dei College &mdash; Presented April 13, 2026</p>
+  </footer>
+
+
+  <!-- ============================================================
+       SCRIPTS
+       game.js must load first — it defines all game globals
+       events.js loads second — attaches all event listeners
+  ============================================================ -->
+  <script src="game.js"></script>
+  <script src="events.js"></script>
+
+</body>
+</html>
